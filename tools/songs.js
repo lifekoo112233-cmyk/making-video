@@ -69,3 +69,19 @@ function studio(sec,seed){
   S.bass(t,c[0]-12<33?c[0]:c[0]-12,bar*.9,q<4?.07:.13,1);
   if(q>=4){for(let j=0;j<8;j++)S.hat(t+j*s,j%2?.05:.03,45,.3)}if(q>=8){S.kick(t,.42,50,9,.1);S.kick(t+4*s,.35,50,9,.1);[2,6].forEach(j=>S.put('dr',t+j*s,.18,.16,.1,S.noise(24,.5),.3))}}
  S.finish('calm',1.1,1.1)}
+
+/* 질주하는 곡: 빠른 드럼, 두꺼운 저음, 신스. 한 박 0.43초(140박자) */
+{const b=60/140,s=b/4,bar=4*b,S=studio(18*bar,21),C=[[64,67,71,76],[60,64,67,72],[62,67,71,74],[62,66,69,74]],R=[40,36,43,38];
+ const saw=(t,ms,d,g,c0,c1)=>{const V=[];ms.forEach(m=>[-.13,-.05,.06,.14].forEach((c,k)=>V.push([hz(m+c)/sr,Math.abs(S.rnd()),k%2?1:-1])));[1,-1].forEach(side=>{const v=V.map(a=>[...a]);let a=0,e=0;S.put('mel',t,d,g,side*.85,x=>{let o=0;for(const q of v){q[1]+=q[0];if(q[1]>=1)q[1]-=1;o+=(2*q[1]-1)*(q[2]===side?1:.35)}const k=1-Math.exp(-T*(c0+(c1-c0)*x/d)/sr);a+=k*(o-a);e+=k*(a-e);return e*Math.min(1,x*400)},.12)})};
+ const reese=(t,m,d,g)=>{const f=[hz(m-.14),hz(m+.14),hz(m-12)],p=[0,.3,0];let a=0;S.put('mel',t,d,g,0,x=>{let o=0;f.forEach((q,i)=>{p[i]=(p[i]+q/sr)%1;o+=i<2?(2*p[i]-1)*.6:Math.sin(T*p[i])*1.1});const k=1-Math.exp(-T*(320+900*Math.abs(Math.sin(x*T/(b*4))))/sr);a+=k*(o-a);return Math.tanh(2*a)*Math.min(1,x*300,(d-x)*60)})};
+ const lead=(t,m,d,g,from=0)=>{const f=hz(m);let ph=0,a=0;S.put('mel',t,d+.05,g,.1,x=>{ph=(ph+f*2**((-from*Math.max(0,1-x/.07)+.16*Math.sin(T*6*x)*Math.min(1,x*3))/12)/sr)%1;const v=(2*ph-1)+.5*(ph<.5?1:-1);a+=.42*(v-a);return a*Math.min(1,x*300,(d+.05-x)*30)*(.55+.45*Math.exp(-x*5))},.32)};
+ const M=[[[0,83,3],[3,79,3],[6,81,2],[8,83,3],[11,86,3],[14,83,2]],[[0,84,3],[3,83,3],[6,79,4],[10,76,2],[12,79,4]],[[0,83,3],[3,79,3],[6,81,2],[8,83,2],[10,86,2],[12,88,4]],[[0,86,4],[4,84,2],[6,81,4],[10,78,2],[12,81,4]]];
+ for(let k=0;k<18;k++){const t=k*bar,q=k-2,c=C[(k+2)%4],P=q>=0,sec=q>>2;
+  if(!P){saw(t,c,bar,.045,k?700:200,k?7500:700);for(let i=0;i<16;i+=k?(i<8?2:1):4)S.snare(t+i*s,(k?.12:.1)+.02*i*(k?1:.3));if(k){const z=S.noise(0,.4);S.put('dr',t,bar*.94,.5,0,x=>z(x)*(x/bar)**2)}continue}
+  [0,10].forEach(i=>S.kick(t+i*s,.95,52,10,.5));if(q%2)S.kick(t+7*s,.8,50,10,.35);[4,12].forEach(i=>{S.snare(t+i*s,.95);S.clap(t+i*s,.5)});[[7,.25],[9,.3],[15,.32]].forEach(([i,g])=>S.snare(t+i*s,g*(q%2?1:.6)));
+  for(let i=0;i<16;i++)S.hat(t+i*s,i%4===2?.42:.2,i%4===2?30:90,i%2?.45:-.35);if(q%4===0)S.hat(t,.6,4,-.1);
+  reese(t,R[q%4],6*s,.19);reese(t+6*s,R[q%4],4*s,.19);reese(t+10*s,R[q%4]+(q%4===3?-2:12),6*s,.18);
+  [0,3,6,8,11,14].forEach(i=>saw(t+i*s,c,2.2*s,sec===2?.09:.13,9500,3200));
+  if(sec!==2)M[q%4].forEach(([i,m,d])=>{lead(t+i*s,m,d*s,.34,i===0?2:0);if(sec===3)lead(t+i*s,m-12,d*s,.16)});else for(let i=0;i<16;i++)S.bell(t+i*s,c[(i*3)%4]+(i%8<4?12:24),.24,i%2?.6:-.6);
+  if(q%8===7)for(let i=8;i<16;i++)S.snare(t+i*s,.35+.08*(i-8))}
+ S.finish('rush',1.3,.6)}
