@@ -67,9 +67,10 @@ input[type=range]{width:100%;height:32px;accent-color:var(--hot);margin:0}
   <p class="note f">스타일을 바꾸면 어울리는 음악과 배경색도 같이 바뀝니다. 아래에서 다시 고를 수 있습니다.</p>
 </section>
 <section><h2>사진</h2>
-  <div class="row"><button class="go" id="add">사진 고르기</button><button id="sort" hidden>날짜순으로</button><button id="clear" hidden>모두 빼기</button></div>
-  <input id="files" type="file" accept="image/*" multiple hidden>
+  <div class="row"><button class="go" id="add">사진 고르기</button><button id="add2" hidden>갤러리 앱으로 고르기</button><button id="sort" hidden>날짜순으로</button><button id="clear" hidden>모두 빼기</button></div>
+  <input id="files" type="file" accept="image/*" multiple hidden><input id="files2" type="file" accept="image/*,*/*" multiple hidden>
   <p class="note f" id="pmsg">여러 장을 한꺼번에 고르세요. 60장 정도면 30초가 넘는 영상이 됩니다. 사진은 이 기기 안에서만 쓰이고 인터넷에 올라가지 않습니다.</p>
+  <p class="note f" id="how" hidden>갤러리에서 사진을 여러 장 고른 뒤 공유 → 가족영상을 눌러도 여기로 들어옵니다.</p>
   <div id="grid"></div>
   <div class="row f" id="allfit" hidden><button id="af1">모두 전체 보이기</button><button id="af0">모두 꽉 채우기</button></div>
 </section>
@@ -498,7 +499,15 @@ function grid(){
   const g=$('grid');g.textContent='';$('sort').hidden=$('clear').hidden=$('allfit').hidden=!photos.length;
   photos.forEach((p,i)=>{const b=document.createElement('button'),m=document.createElement('img'),s=document.createElement('span'),d=new Date(p.date);m.src=p.url;m.alt='';s.textContent=`${d.getMonth()+1}/${d.getDate()}`;b.setAttribute('aria-label',`${i+1}번째 사진, ${d.getMonth()+1}월 ${d.getDate()}일`);b.append(m,s);b.onclick=()=>edit(i);g.append(b)});
 }
-$('add').onclick=()=>$('files').click();$('files').onchange=async e=>{const f=[...e.target.files];e.target.value='';await addFiles(f)};
+$('add').onclick=()=>$('files').click();$('add2').onclick=()=>$('files2').click(); // files2: 크롬이 사진 선택창 대신 앱 선택창(갤러리, 내 파일)을 띄운다
+$('files').onchange=$('files2').onchange=async e=>{const f=[...e.target.files];e.target.value='';await addFiles(f)};
+if(/Android/.test(navigator.userAgent))$('add2').hidden=$('how').hidden=false;
+async function takeShared(){ // 갤러리의 공유로 받은 사진: sw.js가 family-share에 넣어 둔다
+  if(!new URLSearchParams(location.search).has('shared'))return;history.replaceState(null,'','./');
+  try{const c=await caches.open('family-share'),ks=await c.keys(),fs=[];for(const k of ks){const q=await c.match(k);fs.push(new File([await q.blob()],decodeURIComponent(q.headers.get('x-name')||'photo.jpg'),{lastModified:+q.headers.get('x-date')||Date.now()}))}
+    await caches.delete('family-share');if(fs.length){await addFiles(fs);$('add').scrollIntoView({block:'center'})}else $('pmsg').textContent='보낸 사진을 받지 못했습니다. 한 번에 보내는 장수를 줄여 다시 해 보세요.'}
+  catch{$('pmsg').textContent='보낸 사진을 읽지 못했습니다. 사진 고르기로 넣어 주세요.'}
+}
 $('madd').onclick=()=>$('mfile').click();$('mfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)setMusic(f,f.name.replace(/\.\w+$/,''),true)};
 $('mdef').onclick=async()=>{music=await tune(val('song'));st('music',o=>o.delete('m'));musicUI();changed()};
 $('sort').onclick=()=>{photos.sort((a,b)=>a.date-b.date);keep();changed(true)};
@@ -607,6 +616,7 @@ navigator.storage?.persist?.().catch(()=>{});
   idb=await openDB();const ps=await all();ps.sort((a,b)=>a.ord-b.ord);for(const p of ps)try{await loadThumb(p);photos.push(p)}catch{}
   if(photos.length){$('pmsg').textContent='지난번에 고른 사진입니다. 사진을 누르면 위치와 순서를 바꿀 수 있습니다.';await changed(true)}
   const m=await getM();if(m)await setMusic(m.blob,m.name,false);
+  await takeShared();
 })();
 }
 </script></body></html>

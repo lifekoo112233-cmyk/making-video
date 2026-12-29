@@ -11,3 +11,4 @@ GitHub Pages로 배포하는 단일 HTML 앱. main에 올리면 바로 반영된
 - `party.mp3`: 기본 음악 '신나는 곡'. 125박자, 3.84초에 본편 시작, 3.84~34.56초 반복. `tools/party-music.js`가 만든 소리를 ffmpeg로 다듬어 변환했다.
 - `sw.js`: 오프라인용. 파일을 추가하면 목록 `F`에도 넣고 `C`의 번호를 올린다.
 - 가족사진이나 저작권 있는 노래를 이 저장소(공개)에 올리지 않는다.
+- 갤러리 공유로 사진 받기: `manifest.webmanifest`의 `share_target` → `sw.js`가 캐시 `family-share`에 저장 → `takeShared()`가 읽고 지운다. 설치된 앱에서만 된다.
