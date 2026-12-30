@@ -72,7 +72,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--hot);margin:0}
 .cp{top:77px;height:22px;min-height:0;padding:0 6px;border-radius:5px;background:#ffd84a;color:#16181d;font-size:13px;line-height:22px;overflow:hidden;white-space:nowrap;text-align:left}
 #head{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1px;background:#ff5a45;pointer-events:none;border-radius:2px}
 #drop{top:2px;height:76px;width:5px;background:#ffd84a;border-radius:3px;z-index:5}
-.edit #sk{display:none}.edit #cv{touch-action:none;cursor:grab}.edit #cv.drag{cursor:grabbing}#pf0[aria-pressed=true],#pf1[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.edit #sk{display:none}.edit #cv{touch-action:none;cursor:grab}.edit #cv.drag{cursor:grabbing}#ppw[hidden]{display:none}@media(min-width:860px){.edit #cv:not(.wide){height:clamp(220px,calc(100vh - 300px),820px)}.edit #cv.wide{width:auto;max-width:100%;height:auto;max-height:calc(100vh - 300px)}}#pf0[aria-pressed=true],#pf1[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .edit #stage>header{display:none}
 .edit section[data-sec]{display:none}.edit section.on{display:block}
 #tabs{display:none}.edit #tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;position:sticky;top:0;background:var(--bg);z-index:1;border-bottom:1px solid var(--soft)}
@@ -96,13 +96,13 @@ section[data-sec=scene]{display:none}
   <p class="note" id="sc0">위 시간표에서 사진을 누르면 여기서 고칠 수 있습니다. 길게 누르면 끌어서 옮길 수 있습니다.</p>
   <div id="sc1" hidden><b id="sch"></b>
     <div class="row f"><button id="sb1">앞으로</button><button id="sb2">뒤로</button><button id="sb3">위치</button><button id="sb4">복제</button><button id="sb5">빼기</button></div>
+    <h3>나오는 시간</h3><div id="scd"><p class="note">이 사진 한 장만 바뀝니다.</p><div class="chips f" id="cd1"></div></div>
+    <p class="note" id="scg" hidden></p>
     <h3>사진 위치와 크기</h3><p class="note">미리보기에서 사진을 바로 끌어 옮기세요. 두 손가락을 벌리거나 마우스 휠을 굴리면 크기가 바뀝니다.</p>
     <div class="f"><label for="pz">크기 <output id="pzo"></output></label><input type="range" id="pz" min="1" max="3" step="0.01"></div>
     <div class="row"><button id="pf0">꽉 채우기</button><button id="pf1">사진 전체 보이기</button><button id="pf2">가운데로</button></div>
     <div class="row f" id="ppw"><button id="ppg">이 쪽 사진 모두 보며 맞추기</button></div>
     <div id="scv" hidden><h3>동영상 자르기</h3><div class="f"><label for="va">시작 <output id="vao"></output></label><input type="range" id="va" min="0" step="0.1"></div><div class="f"><label for="vz">끝 <output id="vzo"></output></label><input type="range" id="vz" min="0" step="0.1"></div><div class="f"><label class="ck"><input type="checkbox" id="vs"> 동영상 원래 소리 함께 넣기</label></div></div>
-    <div id="scd"><h3>나오는 시간</h3><div class="chips" id="cd1"></div></div>
-    <p class="note f" id="scg" hidden>이 스타일은 한 칸이 한 박자라서 나오는 시간을 바꿀 수 없습니다.</p>
     <div id="sct"><h3>나타나는 효과</h3><div class="chips" id="ct1"></div><div class="row f"><button id="ta">이 효과를 모든 사진에</button><button id="tz">모두 자동으로</button></div></div>
     <p class="note f" id="scn" hidden>이 스타일은 사진이 나타나는 모양이 정해져 있어 효과를 따로 고르지 않습니다.</p>
     <h3>색감</h3><div class="chips" id="cf1"></div>
@@ -905,7 +905,7 @@ function shiftSt(i,v){mark();fixSt();const p=list()[i];p.st=v.sty;p.sp=v.sp;keep
 $('mxa').onclick=()=>{mark();mixN++;autoMix(list());keep();t=0;changed(2);toast('새로 섞었습니다',()=>hop(H1,H2))};$('mxu').onclick=()=>hop(H1,H2);
 function scenePanel(){
   const p=sel,ok=!!p&&!p.sample;$('sc0').hidden=ok;$('sc1').hidden=!ok;if(!ok)return;const i=photos.indexOf(p),d=new Date(p.date),it=TL.items[i],[g,L,stp]=inSeg(it.at,()=>[paged(),TRL[sty()],TL.step]),mx=val('sty')==='mix';$('mxn').hidden=mx;chips('cs1',SNL,mx?styles(photos)[i]:val('sty'),v=>paintSt(i,v));chips('cs2',spL(mx?styles(photos)[i]:val('sty')),mx?speeds(photos)[i]:'',v=>paintSt(i,v,'sp'));
-  $('sch').textContent=`${i+1}번째 ${p.vid?'동영상':'사진'} · ${d.getMonth()+1}월 ${d.getDate()}일`;$('scg').hidden=!g;$('scd').hidden=g||p.vid;$('scv').hidden=!p.vid;
+  $('sch').textContent=`${i+1}번째 ${p.vid?'동영상':'사진'} · ${d.getMonth()+1}월 ${d.getDate()}일`;$('scg').hidden=!g&&!p.vid;$('scg').textContent=g?'네컷사진과 사진 칸 채우기는 박자마다 한 칸씩 채워져서 한 장만 따로 바꿀 수 없습니다. 아래 「이 장면부터 속도 바꾸기」로 구간 속도를 바꾸거나, 이 장면의 스타일을 다른 것으로 바꾸면 한 장씩 정할 수 있습니다.':'동영상은 아래 「동영상 자르기」에서 시작과 끝으로 길이를 정합니다.';$('scd').hidden=g||p.vid;$('scv').hidden=!p.vid;
   chips('cd1',[[.5,'½배'],[1,'기본'],[2,'2배'],[3,'3배'],[4,'4배'],[8,'8배']].map(([v,n])=>[v,`${n} ${(stp*v).toFixed(1)}초`]),p.d||1,v=>setSel('d',v));
   $('sct').hidden=!L;$('scn').hidden=!!L;if(L)chips('ct1',TRS.filter(a=>L.includes(a[0])),p.tr||'',v=>setSel('tr',v,1));
   chips('cf1',[['','전체 설정대로'],['none','원래 색'],...FLS],p.fl||'',v=>setSel('fl',v));chips('co1',[['','전체 설정대로'],['none','없음'],...OVS.slice(1)],p.ov||'',v=>setSel('ov',v,1));
