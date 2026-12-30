@@ -1,5 +1,5 @@
 // 인터넷이 되면 항상 새 파일을 쓰고, 안 되면 저장해 둔 파일로 연다
-const C='family-video-5',F=['./','index.html','party.mp3','fresh.mp3','groove.mp3','calm.mp3','rush.mp3','mp4-muxer.js','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='family-video-6',F=['./','index.html','party.mp3','fresh.mp3','groove.mp3','calm.mp3','rush.mp3','mp4-muxer.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('family-video-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
